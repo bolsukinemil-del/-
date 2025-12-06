@@ -1,0 +1,198 @@
+-- ==============================
+-- ULTRA SIMPLE FPS CHEAT
+-- Кнопка точно появится!
+-- ==============================
+
+print("=== ЗАГРУЗКА FPS ЧИТА ===")
+
+-- 1. Создаем главную кнопку
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SimpleCheatGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game:GetService("CoreGui")
+
+-- Главная кнопка (всегда видна)
+local mainButton = Instance.new("TextButton")
+mainButton.Name = "CheatButton"
+mainButton.Text = "Cheat fps click"
+mainButton.Size = UDim2.new(0, 150, 0, 50)
+mainButton.Position = UDim2.new(1, -160, 0.5, -25) -- Справа по центру
+mainButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+mainButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+mainButton.Font = Enum.Font.SourceSansBold
+mainButton.TextSize = 16
+mainButton.BorderSizePixel = 0
+mainButton.Parent = screenGui
+
+-- Закруглим кнопку
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainButton
+
+print("✅ Кнопка создана!")
+
+-- 2. Меню (скрытое)
+local menuFrame = Instance.new("Frame")
+menuFrame.Name = "MenuFrame"
+menuFrame.Size = UDim2.new(0, 200, 0, 150)
+menuFrame.Position = UDim2.new(0.5, -100, 0.5, -75)
+menuFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+menuFrame.BorderSizePixel = 0
+menuFrame.Visible = false
+menuFrame.Parent = screenGui
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 10)
+menuCorner.Parent = menuFrame
+
+-- Кнопка ESP
+local espButton = Instance.new("TextButton")
+espButton.Text = "📡 Вх (ESP)"
+espButton.Size = UDim2.new(0.9, 0, 0, 40)
+espButton.Position = UDim2.new(0.05, 0, 0, 10)
+espButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+espButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+espButton.Font = Enum.Font.SourceSansBold
+espButton.TextSize = 14
+espButton.Parent = menuFrame
+
+-- Кнопка Aimbot
+local aimButton = Instance.new("TextButton")
+aimButton.Text = "🎯 Аим (Aimbot)"
+aimButton.Size = UDim2.new(0.9, 0, 0, 40)
+aimButton.Position = UDim2.new(0.05, 0, 0, 60)
+aimButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+aimButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+aimButton.Font = Enum.Font.SourceSansBold
+aimButton.TextSize = 14
+aimButton.Parent = menuFrame
+
+-- Кнопка Закрыть
+local closeButton = Instance.new("TextButton")
+closeButton.Text = "Закрыть [X]"
+closeButton.Size = UDim2.new(0.9, 0, 0, 30)
+closeButton.Position = UDim2.new(0.05, 0, 0, 110)
+closeButton.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Font = Enum.Font.SourceSans
+closeButton.TextSize = 12
+closeButton.Parent = menuFrame
+
+print("✅ Меню создано!")
+
+-- 3. Функционал кнопок
+local espEnabled = false
+local aimbotEnabled = false
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Camera = workspace.CurrentCamera
+
+-- Открытие/закрытие меню
+mainButton.MouseButton1Click:Connect(function()
+    menuFrame.Visible = not menuFrame.Visible
+    print("Меню: " .. (menuFrame.Visible and "ОТКРЫТО" : "ЗАКРЫТО"))
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    menuFrame.Visible = false
+    print("Меню закрыто")
+end)
+
+-- ESP функция
+espButton.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+    
+    if espEnabled then
+        espButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+        print("ESP ВКЛЮЧЕН")
+        
+        -- Подсветка всех игроков
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= Players.LocalPlayer and player.Character then
+                local highlight = Instance.new("Highlight")
+                highlight.FillColor = Color3.fromRGB(0, 255, 0)
+                highlight.FillTransparency = 0.7
+                highlight.OutlineColor = Color3.fromRGB(0, 255, 0)
+                highlight.Parent = player.Character
+            end
+        end
+    else
+        espButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+        print("ESP ВЫКЛЮЧЕН")
+        
+        -- Удаляем подсветку
+        for _, player in pairs(Players:GetPlayers()) do
+            if player.Character then
+                local highlight = player.Character:FindFirstChildOfClass("Highlight")
+                if highlight then
+                    highlight:Destroy()
+                end
+            end
+        end
+    end
+end)
+
+-- Aimbot функция
+aimButton.MouseButton1Click:Connect(function()
+    aimbotEnabled = not aimbotEnabled
+    
+    if aimbotEnabled then
+        aimButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+        print("AIMBOT ВКЛЮЧЕН")
+        
+        -- Создаем красный круг
+        local aimGui = Instance.new("ScreenGui")
+        aimGui.Parent = screenGui
+        
+        local circle = Instance.new("Frame")
+        circle.Size = UDim2.new(0, 150, 0, 150)
+        circle.Position = UDim2.new(0.5, -75, 0.5, -75)
+        circle.BackgroundTransparency = 1
+        circle.Parent = aimGui
+        
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(255, 0, 0)
+        stroke.Thickness = 2
+        stroke.Transparency = 0.5
+        stroke.Parent = circle
+        
+        -- Простой аимбот
+        RunService.RenderStepped:Connect(function()
+            if not aimbotEnabled then return end
+            
+            -- Ищем ближайшего игрока
+            for _, player in pairs(Players:GetPlayers()) do
+                if player ~= Players.LocalPlayer and player.Character then
+                    local head = player.Character:FindFirstChild("Head")
+                    if head then
+                        Camera.CFrame = CFrame.new(Camera.CFrame.Position, head.Position)
+                        break
+                    end
+                end
+            end
+        end)
+    else
+        aimButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+        print("AIMBOT ВЫКЛЮЧЕН")
+    end
+end)
+
+-- 4. Уведомление
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "FPS Cheat Loaded!",
+    Text = "Кнопка справа: 'Cheat fps click'",
+    Duration = 5
+})
+
+print("\n" .. string.rep("=", 50))
+print("🎮 FPS ЧИТ УСПЕШНО ЗАГРУЖЕН!")
+print(string.rep("=", 50))
+print("📍 Где искать:")
+print("   КРАСНАЯ кнопка 'Cheat fps click'")
+print("   Расположение: ПРАВАЯ сторона экрана")
+print("   Размер: 150x50 пикселей")
+print("\n🎯 Функции:")
+print("   📡 Вх - Подсветка игроков (зеленая)")
+print("   🎯 Аим - Автоприцеливание")
+print(string.rep("=", 50))
